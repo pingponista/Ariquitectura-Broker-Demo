@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broker Dashboard - Message Broker de Alta Gama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+  </div>
+
+  <header>
+    <div class="header-logo">
+      <div class="logo-icon"></div>
+      <h1>ANTIGRAVITY <span class="highlight">BROKER</span></h1>
+    </div>
+    <div class="status-indicator">
+      <span class="pulse-dot green" id="broker-status-dot"></span>
+      <span class="status-text" id="broker-status-text">Conectando al Broker...</span>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- Panel Izquierdo: Métricas y Estado del Broker -->
+    <section class="panel-left card">
+      <div class="card-header">
+        <h2>Estado Global del Broker</h2>
+        <span class="badge neon-blue">Tiempo Real</span>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-active-clients">0</div>
+          <div class="stat-label">Clientes Conectados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-topics">0</div>
+          <div class="stat-label">Tópicos Activos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-queued-messages">0</div>
+          <div class="stat-label">Mensajes Encolados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total-published">0</div>
+          <div class="stat-label">Total Publicados</div>
+        </div>
+      </div>
+
+      <!-- Clientes Conectados -->
+      <div class="list-section">
+        <h3>Clientes Conectados</h3>
+        <div class="custom-table-container">
+          <table id="table-clients">
+            <thead>
+              <tr>
+                <th>Client ID</th>
+                <th>Estado</th>
+                <th>Suscripciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="3" class="empty-state">No hay clientes conectados</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Colas de Mensajes Offline (Durable) -->
+      <div class="list-section">
+        <h3>Colas Offline de Clientes Duraderos</h3>
+        <div class="custom-table-container">
+          <table id="table-queues">
+            <thead>
+              <tr>
+                <th>Client ID</th>
+                <th>Tópicos Duraderos</th>
+                <th>Mensajes Pendientes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="3" class="empty-state">No hay colas offline activas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Derecho: Simulador Interactivo de Clientes -->
+    <section class="panel-right card">
+      <div class="card-header">
+        <h2>Simulador de Clientes en Navegador</h2>
+        <span class="badge neon-purple">Interactivo</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-btn-consumer" onclick="switchTab('consumer')">Simular Consumidor</button>
+        <button class="tab-btn" id="tab-btn-producer" onclick="switchTab('producer')">Simular Productor</button>
+      </div>
+
+      <!-- Formulario del Consumidor -->
+      <div class="tab-content" id="tab-consumer">
+        <form id="form-consumer" onsubmit="createSimulatedConsumer(event)">
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="cons-id">Client ID único</label>
+              <input type="text" id="cons-id" placeholder="ej. cons-web-01" required>
+            </div>
+            <div class="form-group">
+              <label for="cons-topic">Tópico</label>
+              <input type="text" id="cons-topic" placeholder="ej. universidad/avisos" required>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="custom-checkbox">
+              <input type="checkbox" id="cons-durable" checked>
+              <span class="checkmark"></span>
+              Suscripción Duradera
+            </label>
+            <label class="custom-checkbox">
+              <input type="checkbox" id="cons-auto-ack" checked>
+              <span class="checkmark"></span>
+              Auto ACK (Confirmar al instante)
+            </label>
+          </div>
+
+          <button type="submit" class="btn-submit btn-glow-purple">Crear y Conectar Consumidor</button>
+        </form>
+      </div>
+
+      <!-- Formulario del Productor -->
+      <div class="tab-content hidden" id="tab-producer">
+        <form id="form-producer" onsubmit="publishSimulatedMessage(event)">
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="prod-id">Client ID del Productor</label>
+              <input type="text" id="prod-id" placeholder="ej. prod-web-01" required>
+            </div>
+            <div class="form-group">
+              <label for="prod-topic">Tópico</label>
+              <input type="text" id="prod-topic" placeholder="ej. universidad/avisos" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-payload">Carga útil del Mensaje (Texto o JSON)</label>
+            <textarea id="prod-payload" rows="3" placeholder="Escribe el mensaje aquí o un JSON..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit btn-glow-blue">Publicar Mensaje (PUB)</button>
+        </form>
+      </div>
+
+      <!-- Instancias de Consumidores Activos -->
+      <div class="simulated-instances-section">
+        <h3>Consumidores Simulados Activos</h3>
+        <div class="instances-container" id="instances-container">
+          <div class="empty-state">No hay consumidores virtuales creados todavía.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Panel Inferior: Consola / Logs del Broker -->
+  <footer class="card console-card">
+    <div class="card-header console-header">
+      <div class="console-title">
+        <div class="terminal-dots">
+          <span class="dot red-dot"></span>
+          <span class="dot yellow-dot"></span>
+          <span class="dot green-dot"></span>
+        </div>
+        <h2>Consola del Broker</h2>
+      </div>
+      <button class="btn-clear" onclick="clearConsole()">Limpiar Consola</button>
+    </div>
+    <div class="console-output" id="console-output">
+      <div class="log-line system">[Sistema] Consola iniciada. Monitoreando eventos de red...</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

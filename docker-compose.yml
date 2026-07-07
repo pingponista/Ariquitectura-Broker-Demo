@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  broker:
+    build:
+      context: .
+      dockerfile: broker/Dockerfile
+    ports:
+      - "8085:8080"
+    environment:
+      - PORT=8080
+
+  producer:
+    build:
+      context: .
+      dockerfile: client/Dockerfile.producer
+    command: ["node", "client/producer.js", "--url", "ws://broker:8080", "--id", "prod-docker", "--topic", "universidad/avisos", "--interval", "4000"]
+    depends_on:
+      - broker
+
+  consumer-durable:
+    build:
+      context: .
+      dockerfile: client/Dockerfile.consumer
+    command: ["node", "client/consumer.js", "--url", "ws://broker:8080", "--id", "cons-duradero", "--topic", "universidad/avisos", "--durable"]
+    depends_on:
+      - broker
+
+  consumer-temp:
+    build:
+      context: .
+      dockerfile: client/Dockerfile.consumer
+    command: ["node", "client/consumer.js", "--url", "ws://broker:8080", "--id", "cons-temporal", "--topic", "universidad/avisos"]
+    depends_on:
+      - broker
